@@ -27,7 +27,6 @@ public:
         std::memcpy(shape, src, 16);
     }
 
-    // Phương thức ảo áp dụng tính đa hình: xoay ma trận 4x4 theo chiều kim đồng hồ
     virtual void rotate() {
         char temp[4][4];
         for (int i = 0; i < 4; i++) {
@@ -38,7 +37,6 @@ public:
         std::memcpy(shape, temp, sizeof(shape));
     }
 
-    // Khôi phục lại hình dạng gốc (dùng cho tính năng Hold Block)
     virtual void resetOrientation() = 0;
     virtual Blocks* clone() const = 0;
 };
@@ -64,7 +62,6 @@ public:
         shape[1][1] = shape[1][2] = shape[2][1] = shape[2][2] = 'O';
     }
 
-    // Đa hình: Khối vuông O giữ nguyên tâm và hình dạng khi xoay
     void rotate() override {}
 
     Blocks* clone() const override { return new OBlock(*this); }
@@ -80,7 +77,6 @@ public:
         shape[2][0] = shape[2][1] = shape[2][2] = 'T';
     }
 
-    // Đa hình: Xoay quanh tâm ma trận 3x3 để không bị lệch trục
     void rotate() override {
         char temp[4][4];
         std::memset(temp, ' ', sizeof(temp));
