@@ -1,4 +1,7 @@
 #pragma once
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <string>
 #include "Block.h"
@@ -7,7 +10,7 @@ class Renderer {
 public:
     static const int BOARD_H = 25;
     static const int BOARD_W = 14;
-    static const int SCREEN_W = 100;
+    static const int SCREEN_W = 96;
     static const int SCREEN_H = 30;
 
 private:
@@ -29,7 +32,7 @@ public:
     void drawMiniBlock(int startX, int startY, const Blocks* blk);
 
     void drawBoard(
-        int offsetX,
+        int boardX,
         int offsetY,
         const char board[BOARD_H][BOARD_W],
         const Blocks* currentBlock,
@@ -41,9 +44,15 @@ public:
         int score,
         int lines,
         int level,
-        const std::string& title
+        const std::string& title,
+        WORD titleColor = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY,
+        bool panelOnLeft = false
     );
 
+    void drawVsDivider();
     void drawControlsHint(int x, int y, const std::string& hint);
     void drawGameOverBanner(int offsetX, int offsetY, int finalScore);
+    void drawMenu(int selectedIndex, int highScore);
+    void drawPauseBanner();
+    void drawResultBanner(const std::string& headline, const std::string& detail1, const std::string& detail2);
 };
