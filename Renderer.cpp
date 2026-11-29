@@ -201,6 +201,16 @@ void Renderer::drawVsDivider() {
     putText(46, 13, " VS ", textColor);
 }
 
+void Renderer::drawGarbageGauge(int x, int bottomY, int garbageCount) {
+    if (garbageCount <= 0) return;
+    int maxBars = (garbageCount > 20) ? 20 : garbageCount;
+    WORD warnColor = FOREGROUND_RED | FOREGROUND_INTENSITY;
+
+    for (int i = 0; i < maxBars; i++) {
+        putChar(x, bottomY - i, '!', warnColor);
+    }
+}
+
 void Renderer::drawControlsHint(int x, int y, const std::string& hint) {
     putText(x, y, hint, FOREGROUND_INTENSITY);
 }

@@ -19,14 +19,18 @@ struct PlayerState {
     int score;
     int lines;
     int level;
+    int pendingGarbage;
     bool canHold;
     bool gameOver;
+
+    bool isGrounded;
+    int lockResets;
+    std::chrono::steady_clock::time_point lockTimer;
+    std::chrono::steady_clock::time_point lastDropTime;
 
     Blocks* currentBlock;
     Blocks* nextBlock;
     Blocks* holdBlock;
-
-    std::chrono::steady_clock::time_point lastDropTime;
 
     PlayerState();
     ~PlayerState();
@@ -41,13 +45,14 @@ struct PlayerState {
 class InputManager {
 private:
     bool prevDown[256];
+    bool dasCharged[256];
     std::chrono::steady_clock::time_point lastRepeat[256];
 
 public:
     InputManager();
     void resetState();
     bool isJustPressed(int vk);
-    bool isTriggered(int vk, int repeatMs);
+    bool isTriggered(int vk, int dasMs, int arrMs);
 };
 
 class Game {
@@ -56,26 +61,31 @@ private:
     InputManager input;
     int highScore;
 
+    static const int LOCK_DELAY_MS = 450;
+    static const int MAX_LOCK_RESETS = 15;
+
     Blocks* createRandomBlockById(int id);
     bool canMove(const PlayerState& p, int dx, int dy) const;
     void lockBlock(PlayerState& p);
     int clearLines(PlayerState& p);
+    void updateSpeedByLevel(PlayerState& p);
     void rotateBlock(PlayerState& p);
     void spawnNextBlock(PlayerState& p);
     void holdCurrentBlock(PlayerState& p);
     int getGhostY(const PlayerState& p) const;
     void addGarbageLines(PlayerState& target, int count);
+    void resolvePieceLock(PlayerState& p, PlayerState* opponent);
 
-    void updatePlayerControls(PlayerState& p, PlayerState* opponent,
-                              int vkLeft, int vkRight, int vkRotate,
-                              int vkSoftDrop, int vkHardDrop, int vkHold);
-    void updatePlayerGravity(PlayerState& p, PlayerState* opponent);
+    void handlePlayerInput(PlayerState& p, PlayerState* opponent,
+                           int vkLeft, int vkRight, int vkRotate,
+                           int vkSoftDrop, int vkHardDrop, int vkHold);
+    void updatePlayerPhysics(PlayerState& p, PlayerState* opponent);
 
     int loadHighScore() const;
     void saveHighScore(int newScore);
 
-    void runSinglePlayer();
-    void runTwoPlayers();
+    void runSoloMode();
+    void runVersusMode();
 
 public:
     Game();

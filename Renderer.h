@@ -50,6 +50,7 @@ public:
     );
 
     void drawVsDivider();
+    void drawGarbageGauge(int x, int bottomY, int garbageCount);
     void drawControlsHint(int x, int y, const std::string& hint);
     void drawGameOverBanner(int offsetX, int offsetY, int finalScore);
     void drawMenu(int selectedIndex, int highScore);
