@@ -1,28 +1,23 @@
 #include <iostream>
 #include <conio.h>
+#include <ctime>
+#include <cstdlib>
+#include "Block.h"
 
 using namespace std;
+
 #define H 20
 #define W 15
+
 char board[H][W] = {};
-
-int x, y, b;
+int x, y;
 int dropDelay = 500;
-char blocks[7][4][4] = {
-    {{' ','I',' ',' '},{' ','I',' ',' '},{' ','I',' ',' '},{' ','I',' ',' '}},
-    {{' ',' ',' ',' '},{' ','O','O',' '},{' ','O','O',' '},{' ',' ',' ',' '}},
-    {{' ',' ',' ',' '},{' ','T',' ',' '},{'T','T','T',' '},{' ',' ',' ',' '}},
-    {{' ',' ',' ',' '},{' ','S','S',' '},{'S','S',' ',' '},{' ',' ',' ',' '}},
-    {{' ',' ',' ',' '},{'Z','Z',' ',' '},{' ','Z','Z',' '},{' ',' ',' ',' '}},
-    {{' ',' ',' ',' '},{'J',' ',' ',' '},{'J','J','J',' '},{' ',' ',' ',' '}},
-    {{' ',' ',' ',' '},{' ',' ','L',' '},{'L','L','L',' '},{' ',' ',' ',' '}},
-};
+Blocks* currentBlock = nullptr;
 
-
-bool canRotate(char rotated[4][4]) {
+bool canRotate(const Blocks* blk) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (rotated[i][j] != ' ') {
+            if (blk->getCell(i, j) != ' ') {
                 int xt = x + j, yt = y + i;
                 if (xt < 1 || xt >= W - 1 || yt < 1 || yt >= H - 1) return false;
                 if (board[yt][xt] != ' ') return false;
@@ -30,35 +25,39 @@ bool canRotate(char rotated[4][4]) {
     return true;
 }
 
-bool canMove(int dx, int dy){
-    for (int i = 0; i < 4; i++ )
-        for (int j = 0; j < 4; j++ )
-            if (blocks[b][i][j] != ' ') {
+bool canMove(int dx, int dy) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (currentBlock->getCell(i, j) != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
-                if (xt < 1 || xt >= W-1 || yt >= H-1 ) return false;
+                if (xt < 1 || xt >= W - 1 || yt >= H - 1) return false;
                 if (board[yt][xt] != ' ') return false;
             }
     return true;
 }
-void block2Board(){
-    for (int i = 0; i < 4; i++ )
-        for (int j = 0; j < 4; j++ )
-            if (blocks[b][i][j] != ' ')
-                board[y+i][x+j] = blocks[b][i][j];
+
+void block2Board() {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (currentBlock->getCell(i, j) != ' ')
+                board[y + i][x + j] = currentBlock->getCell(i, j);
 }
-void boardDelBlock(){
-    for (int i = 0; i < 4; i++ )
-        for (int j = 0; j < 4; j++ )
-            if (blocks[b][i][j] != ' ')
-                board[y+i][x+j] = ' ';
+
+void boardDelBlock() {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            if (currentBlock->getCell(i, j) != ' ')
+                board[y + i][x + j] = ' ';
 }
-void initBoard(){
-    for (int i = 0 ; i < H ; i++)
-        for (int j = 0 ; j < W ; j++)
-            if (i == 0 || i == H-1 || j ==0 || j == W-1) board[i][j] = '#';
+
+void initBoard() {
+    for (int i = 0; i < H; i++)
+        for (int j = 0; j < W; j++)
+            if (i == 0 || i == H - 1 || j == 0 || j == W - 1) board[i][j] = '#';
             else board[i][j] = ' ';
 }
+
 void draw() {
     system("cls");
     for (int i = 0; i < H; i++, cout << endl) {
@@ -91,40 +90,53 @@ void removeLine() {
 }
 
 void rotateBlock() {
-    char temp[4][4];
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            temp[j][3 - i] = blocks[b][i][j];
-    if (canRotate(temp))
-        for (int i = 0; i < 4; i++)
-            for (int j = 0; j < 4; j++)
-                blocks[b][i][j] = temp[i][j];
+    char backup[4][4];
+    currentBlock->getShape(backup);
+
+    currentBlock->rotate();
+
+    if (!canRotate(currentBlock)) {
+        currentBlock->setShape(backup);
+    }
 }
 
-int main()
-{
+int main() {
     srand(time(0));
-    x = 5; y = 0; b = rand()%7;
+    x = 5;
+    y = 1;
+    currentBlock = createRandomBlock();
     initBoard();
-    while (1){
+
+    while (1) {
         boardDelBlock();
-        if (kbhit()){
+        if (kbhit()) {
             char c = getch();
             if (c == 'w') rotateBlock();
-            if (c == 'a' && canMove(-1,0)) x--;
-            if (c == 'd' && canMove( 1,0)) x++;
-            if (c == 'x' && canMove( 0,1)) y++;
+            if (c == 'a' && canMove(-1, 0)) x--;
+            if (c == 'd' && canMove(1, 0)) x++;
+            if (c == 'x' && canMove(0, 1)) y++;
             if (c == 'q') break;
         }
-        if (canMove(0,1)) y++;
-        else{
+        if (canMove(0, 1)) y++;
+        else {
             block2Board();
             removeLine();
-            x = 5; y = 0; b = rand()%7;
+            delete currentBlock;
+            x = 5;
+            y = 1;
+            currentBlock = createRandomBlock();
+            if (!canMove(0, 0)) {
+                block2Board();
+                draw();
+                cout << "GAME OVER!" << endl;
+                break;
+            }
         }
         block2Board();
         draw();
         _sleep(dropDelay);
     }
+
+    delete currentBlock;
     return 0;
 }
