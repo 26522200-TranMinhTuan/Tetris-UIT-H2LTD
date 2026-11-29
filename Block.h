@@ -1,31 +1,33 @@
 #pragma once
 #include <cstring>
+#include <cstdlib>
 
-class Block {
+class Blocks {
 protected:
     char shape[4][4];
     char type;
     int id;
 
 public:
-    Block(int blockId, char t) : id(blockId), type(t) {
+    Blocks(int blockId = 0, char t = ' ') : id(blockId), type(t) {
         std::memset(shape, ' ', sizeof(shape));
     }
 
-    virtual ~Block() {}
+    virtual ~Blocks() {}
 
     int getId() const { return id; }
     char getType() const { return type; }
     char getCell(int r, int c) const { return shape[r][c]; }
 
-    void copyShapeTo(char dest[4][4]) const {
+    void getShape(char dest[4][4]) const {
         std::memcpy(dest, shape, 16);
     }
 
-    void setShapeFrom(const char src[4][4]) {
+    void setShape(const char src[4][4]) {
         std::memcpy(shape, src, 16);
     }
 
+    // Phương thức ảo áp dụng tính đa hình: xoay ma trận 4x4 theo chiều kim đồng hồ
     virtual void rotate() {
         char temp[4][4];
         for (int i = 0; i < 4; i++) {
@@ -36,41 +38,49 @@ public:
         std::memcpy(shape, temp, sizeof(shape));
     }
 
+    // Khôi phục lại hình dạng gốc (dùng cho tính năng Hold Block)
     virtual void resetOrientation() = 0;
-    virtual Block* clone() const = 0;
+    virtual Blocks* clone() const = 0;
 };
 
-class IBlock : public Block {
+class IBlock : public Blocks {
 public:
-    IBlock() : Block(0, 'I') { resetOrientation(); }
+    IBlock() : Blocks(0, 'I') { resetOrientation(); }
+
     void resetOrientation() override {
         std::memset(shape, ' ', sizeof(shape));
         shape[0][1] = shape[1][1] = shape[2][1] = shape[3][1] = 'I';
     }
-    Block* clone() const override { return new IBlock(*this); }
+
+    Blocks* clone() const override { return new IBlock(*this); }
 };
 
-class OBlock : public Block {
+class OBlock : public Blocks {
 public:
-    OBlock() : Block(1, 'O') { resetOrientation(); }
+    OBlock() : Blocks(1, 'O') { resetOrientation(); }
+
     void resetOrientation() override {
         std::memset(shape, ' ', sizeof(shape));
         shape[1][1] = shape[1][2] = shape[2][1] = shape[2][2] = 'O';
     }
-    
+
+    // Đa hình: Khối vuông O giữ nguyên tâm và hình dạng khi xoay
     void rotate() override {}
-    Block* clone() const override { return new OBlock(*this); }
+
+    Blocks* clone() const override { return new OBlock(*this); }
 };
 
-class TBlock : public Block {
+class TBlock : public Blocks {
 public:
-    TBlock() : Block(2, 'T') { resetOrientation(); }
+    TBlock() : Blocks(2, 'T') { resetOrientation(); }
+
     void resetOrientation() override {
         std::memset(shape, ' ', sizeof(shape));
         shape[1][1] = 'T';
         shape[2][0] = shape[2][1] = shape[2][2] = 'T';
     }
 
+    // Đa hình: Xoay quanh tâm ma trận 3x3 để không bị lệch trục
     void rotate() override {
         char temp[4][4];
         std::memset(temp, ' ', sizeof(temp));
@@ -81,17 +91,20 @@ public:
         }
         std::memcpy(shape, temp, sizeof(shape));
     }
-    Block* clone() const override { return new TBlock(*this); }
+
+    Blocks* clone() const override { return new TBlock(*this); }
 };
 
-class SBlock : public Block {
+class SBlock : public Blocks {
 public:
-    SBlock() : Block(3, 'S') { resetOrientation(); }
+    SBlock() : Blocks(3, 'S') { resetOrientation(); }
+
     void resetOrientation() override {
         std::memset(shape, ' ', sizeof(shape));
         shape[1][1] = shape[1][2] = 'S';
         shape[2][0] = shape[2][1] = 'S';
     }
+
     void rotate() override {
         char temp[4][4];
         std::memset(temp, ' ', sizeof(temp));
@@ -102,17 +115,20 @@ public:
         }
         std::memcpy(shape, temp, sizeof(shape));
     }
-    Block* clone() const override { return new SBlock(*this); }
+
+    Blocks* clone() const override { return new SBlock(*this); }
 };
 
-class ZBlock : public Block {
+class ZBlock : public Blocks {
 public:
-    ZBlock() : Block(4, 'Z') { resetOrientation(); }
+    ZBlock() : Blocks(4, 'Z') { resetOrientation(); }
+
     void resetOrientation() override {
         std::memset(shape, ' ', sizeof(shape));
         shape[1][0] = shape[1][1] = 'Z';
         shape[2][1] = shape[2][2] = 'Z';
     }
+
     void rotate() override {
         char temp[4][4];
         std::memset(temp, ' ', sizeof(temp));
@@ -123,17 +139,20 @@ public:
         }
         std::memcpy(shape, temp, sizeof(shape));
     }
-    Block* clone() const override { return new ZBlock(*this); }
+
+    Blocks* clone() const override { return new ZBlock(*this); }
 };
 
-class JBlock : public Block {
+class JBlock : public Blocks {
 public:
-    JBlock() : Block(5, 'J') { resetOrientation(); }
+    JBlock() : Blocks(5, 'J') { resetOrientation(); }
+
     void resetOrientation() override {
         std::memset(shape, ' ', sizeof(shape));
         shape[1][0] = 'J';
         shape[2][0] = shape[2][1] = shape[2][2] = 'J';
     }
+
     void rotate() override {
         char temp[4][4];
         std::memset(temp, ' ', sizeof(temp));
@@ -144,17 +163,20 @@ public:
         }
         std::memcpy(shape, temp, sizeof(shape));
     }
-    Block* clone() const override { return new JBlock(*this); }
+
+    Blocks* clone() const override { return new JBlock(*this); }
 };
 
-class LBlock : public Block {
+class LBlock : public Blocks {
 public:
-    LBlock() : Block(6, 'L') { resetOrientation(); }
+    LBlock() : Blocks(6, 'L') { resetOrientation(); }
+
     void resetOrientation() override {
         std::memset(shape, ' ', sizeof(shape));
         shape[1][2] = 'L';
         shape[2][0] = shape[2][1] = shape[2][2] = 'L';
     }
+
     void rotate() override {
         char temp[4][4];
         std::memset(temp, ' ', sizeof(temp));
@@ -165,10 +187,11 @@ public:
         }
         std::memcpy(shape, temp, sizeof(shape));
     }
-    Block* clone() const override { return new LBlock(*this); }
+
+    Blocks* clone() const override { return new LBlock(*this); }
 };
 
-inline Block* createBlockById(int id) {
+inline Blocks* createBlockById(int id) {
     switch (id) {
         case 0: return new IBlock();
         case 1: return new OBlock();
@@ -178,4 +201,8 @@ inline Block* createBlockById(int id) {
         case 5: return new JBlock();
         default: return new LBlock();
     }
+}
+
+inline Blocks* createRandomBlock() {
+    return createBlockById(std::rand() % 7);
 }
