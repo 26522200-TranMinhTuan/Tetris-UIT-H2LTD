@@ -179,6 +179,7 @@ void Game::lockBlock(PlayerState& p) {
     }
 }
 
+// Cap nhat chu ky roi theo Level hien tai va dam bao reset sach bo dem phim khi Pause/Restart
 void Game::updateSpeedByLevel(PlayerState& p) {
     p.level = 1 + p.lines / 5;
     int computed = static_cast<int>(550.0 * std::pow(0.84, p.level - 1));
