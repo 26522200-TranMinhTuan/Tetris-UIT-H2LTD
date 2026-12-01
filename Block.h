@@ -2,6 +2,8 @@
 #include <cstring>
 #include <cstdlib>
 
+// Lop co so truu tuong (Abstract Base Class) dai dien cho 7 khoi Tetromino.
+// Ap dung tinh da hinh (Polymorphism) qua ham ao thuan tuy rotate() va getColor()/getType().
 class Blocks {
 protected:
     char shape[4][4];
