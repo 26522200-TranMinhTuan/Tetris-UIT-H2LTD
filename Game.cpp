@@ -126,8 +126,13 @@ Blocks* Game::createRandomBlockById(int id) {
 int Game::loadHighScore() const {
     std::ifstream in("highscore.txt");
     int hs = 0;
+    if (hs < 0)
     if (in.is_open()) {
         in >> hs;
+        // Bao ve diem cao khoi gia tri am hoac du lieu hong trong file highscore.txt
+        if (hs < 0) {
+            hs = 0;
+        }
     }
     return hs;
 }
@@ -177,6 +182,7 @@ void Game::lockBlock(PlayerState& p) {
     }
 }
 
+// Cap nhat chu ky roi theo Level hien tai va dam bao reset sach bo dem phim khi Pause/Restart
 void Game::updateSpeedByLevel(PlayerState& p) {
     p.level = 1 + p.lines / 5;
     int computed = static_cast<int>(550.0 * std::pow(0.84, p.level - 1));
@@ -343,6 +349,9 @@ void Game::resolvePieceLock(PlayerState& p, PlayerState* opponent) {
     p.lastDropTime = std::chrono::steady_clock::now();
 }
 
+// Co che xu ly phim 2 nguoi choi doc lap & DAS/ARR (SV5):
+// - Doc trang thai phim bang GetAsyncKeyState de P1 va P2 bam dong thoi khong xung dot
+// - DAS (~150ms): do tre truoc khi khoi bat dau truot lien tuc; ARR (~45ms): toc do lap lai
 void Game::handlePlayerInput(PlayerState& p, PlayerState* opponent,
                              int vkLeft, int vkRight, int vkRotate,
                              int vkSoftDrop, int vkHardDrop, int vkHold) {
@@ -383,6 +392,8 @@ void Game::handlePlayerInput(PlayerState& p, PlayerState* opponent,
     }
 }
 
+// Lock Delay: khi khoi gach cham day, cho phep nguoi choi lach/xoay them mot khoang thoi gian
+// Gioi han toi da 15 lan reset bo dem de tranh tinh trang giu khoi treo vo han
 void Game::updatePlayerPhysics(PlayerState& p, PlayerState* opponent) {
     if (p.gameOver) return;
 
