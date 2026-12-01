@@ -42,6 +42,8 @@ void Renderer::clearBuffer() {
     }
 }
 
+// Co che Double Buffering: ghi toan bo mang CHAR_INFO len Console trong 1 lan goi WriteConsoleOutputA
+// giup loai bo hoan toan hien tuong nhap nhay (flickering) khi ve song song 2 ban co 1v1
 void Renderer::present() {
     COORD bufSize = { static_cast<SHORT>(SCREEN_W), static_cast<SHORT>(SCREEN_H) };
     COORD bufCoord = { 0, 0 };
