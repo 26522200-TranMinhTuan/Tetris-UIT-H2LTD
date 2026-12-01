@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <fstream>
+#include "Sound.h"
 
 // ==================== PlayerState ====================
 
@@ -206,6 +207,7 @@ int Game::clearLines(PlayerState& p) {
 
     if (cleared > 0) {
         int scoreTable[5] = { 0, 100, 300, 500, 800 };
+        SoundManager::playLineClear(cleared);
         p.score += scoreTable[std::min(cleared, 4)] * p.level;
         p.lines += cleared;
         updateSpeedByLevel(p);
@@ -250,6 +252,7 @@ void Game::spawnNextBlock(PlayerState& p) {
             p.y = 0;
         } else {
             p.gameOver = true;
+            SoundManager::playGameOver();
         }
     }
 }
