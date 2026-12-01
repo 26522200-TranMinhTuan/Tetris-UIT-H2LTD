@@ -382,6 +382,8 @@ void Game::handlePlayerInput(PlayerState& p, PlayerState* opponent,
     }
 }
 
+// Lock Delay: khi khoi gach cham day, cho phep nguoi choi lach/xoay them mot khoang thoi gian
+// Gioi han toi da 15 lan reset bo dem de tranh tinh trang giu khoi treo vo han
 void Game::updatePlayerPhysics(PlayerState& p, PlayerState* opponent) {
     if (p.gameOver) return;
 
