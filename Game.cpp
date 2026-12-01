@@ -125,8 +125,13 @@ Blocks* Game::createRandomBlockById(int id) {
 int Game::loadHighScore() const {
     std::ifstream in("highscore.txt");
     int hs = 0;
+    if (hs < 0)
     if (in.is_open()) {
         in >> hs;
+        // Bao ve diem cao khoi gia tri am hoac du lieu hong trong file highscore.txt
+        if (hs < 0) {
+            hs = 0;
+        }
     }
     return hs;
 }
