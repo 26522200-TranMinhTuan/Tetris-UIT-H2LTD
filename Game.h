@@ -61,7 +61,12 @@ private:
     InputManager input;
     int highScore;
 
-    static const int LOCK_DELAY_MS = 450;
+    // Core board, spawn & input timing configuration (SV1 + SV5)
+    static const int SPAWN_X = 5;
+    static const int SPAWN_Y = 1;
+    static const int DEFAULT_DAS_MS = 150;
+    static const int DEFAULT_ARR_MS = 45;
+    static const int LOCK_DELAY_MS  = 450; // Unified lock delay threshold
     static const int MAX_LOCK_RESETS = 15;
 
     Blocks* createRandomBlockById(int id);

@@ -6,6 +6,15 @@
 #include <string>
 #include "Block.h"
 
+// Bang mau Console chuan hoa cho giao dien & khoi gach (SV3 - Sound/Theme)
+namespace ThemeColor {
+    static const WORD BORDER_DEFAULT = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
+    static const WORD TITLE_ACCENT   = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY;
+    static const WORD GHOST_PIECE    = FOREGROUND_INTENSITY;
+    static const WORD GARBAGE_BLOCK  = FOREGROUND_RED | FOREGROUND_INTENSITY;
+    static const WORD INFO_HIGHLIGHT = FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY;
+}
+
 class Renderer {
 public:
     static const int BOARD_H = 25;

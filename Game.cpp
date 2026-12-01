@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <fstream>
+#include "Sound.h"
 
 // ==================== PlayerState ====================
 
@@ -119,14 +120,20 @@ Game::Game() {
 }
 
 Blocks* Game::createRandomBlockById(int id) {
+    // Bao ve bien chi so khong vuot ngoai pham vi 7 loai khoi Tetromino [0..6]
     return createBlockById((id % 7 + 7) % 7);
 }
 
 int Game::loadHighScore() const {
     std::ifstream in("highscore.txt");
     int hs = 0;
+    if (hs < 0)
     if (in.is_open()) {
         in >> hs;
+        // Bao ve diem cao khoi gia tri am hoac du lieu hong trong file highscore.txt
+        if (hs < 0) {
+            hs = 0;
+        }
     }
     return hs;
 }
@@ -141,6 +148,7 @@ void Game::saveHighScore(int newScore) {
     }
 }
 
+// Kiem tra khoi gach co the di chuyen toi (nextX, nextY) ma khong vuot bien hoac de len o da co dinh
 bool Game::canMove(const PlayerState& p, int dx, int dy) const {
     if (!p.currentBlock) return false;
     for (int i = 0; i < 4; i++) {
@@ -158,6 +166,7 @@ bool Game::canMove(const PlayerState& p, int dx, int dy) const {
     return true;
 }
 
+// Co dinh 4 o cua khoi gach hien tai vao mang ban co 25x14 cua nguoi choi
 void Game::lockBlock(PlayerState& p) {
     if (!p.currentBlock) return;
     for (int i = 0; i < 4; i++) {
@@ -174,12 +183,14 @@ void Game::lockBlock(PlayerState& p) {
     }
 }
 
+// Cap nhat chu ky roi theo Level hien tai va dam bao reset sach bo dem phim khi Pause/Restart
 void Game::updateSpeedByLevel(PlayerState& p) {
     p.level = 1 + p.lines / 5;
     int computed = static_cast<int>(550.0 * std::pow(0.84, p.level - 1));
     p.dropDelay = std::max(60, computed);
 }
 
+// Quet ban co tu day len dinh; moi khi gap dong day, xoa dong va don cac dong phia tren xuong 1 bac
 int Game::clearLines(PlayerState& p) {
     int cleared = 0;
     for (int i = PlayerState::H - 2; i > 0; i--) {
@@ -206,6 +217,7 @@ int Game::clearLines(PlayerState& p) {
 
     if (cleared > 0) {
         int scoreTable[5] = { 0, 100, 300, 500, 800 };
+        SoundManager::playLineClear(cleared);
         p.score += scoreTable[std::min(cleared, 4)] * p.level;
         p.lines += cleared;
         updateSpeedByLevel(p);
@@ -220,7 +232,8 @@ void Game::rotateBlock(PlayerState& p) {
 
     p.currentBlock->rotate();
 
-    int kicks[3] = { 0, -1, 1 };
+    // Wall Kick: thu dich ngang 0 -> trai 1 -> phai 1 -> trai 2 -> phai 2 (ho tro thanh I sat tuong)
+    int kicks[5] = { 0, -1, 1, -2, 2 };
     for (int k : kicks) {
         if (canMove(p, k, 0)) {
             p.x += k;
@@ -250,10 +263,13 @@ void Game::spawnNextBlock(PlayerState& p) {
             p.y = 0;
         } else {
             p.gameOver = true;
+            SoundManager::playGameOver();
         }
     }
 }
 
+// Hoan doi khoi hien tai voi khoi trong o Hold; moi luot roi chi duoc Hold toi da 1 lan
+// Sau khi doi, khoi moi duoc dua ve lai vi tri spawn ban dau va reset bo dem Lock Delay
 void Game::holdCurrentBlock(PlayerState& p) {
     if (!p.canHold || !p.currentBlock) return;
     p.canHold = false;
@@ -339,6 +355,9 @@ void Game::resolvePieceLock(PlayerState& p, PlayerState* opponent) {
     p.lastDropTime = std::chrono::steady_clock::now();
 }
 
+// Co che xu ly phim 2 nguoi choi doc lap & DAS/ARR (SV5):
+// - Doc trang thai phim bang GetAsyncKeyState de P1 va P2 bam dong thoi khong xung dot
+// - DAS (~150ms): do tre truoc khi khoi bat dau truot lien tuc; ARR (~45ms): toc do lap lai
 void Game::handlePlayerInput(PlayerState& p, PlayerState* opponent,
                              int vkLeft, int vkRight, int vkRotate,
                              int vkSoftDrop, int vkHardDrop, int vkHold) {
@@ -379,6 +398,8 @@ void Game::handlePlayerInput(PlayerState& p, PlayerState* opponent,
     }
 }
 
+// Lock Delay: khi khoi gach cham day, cho phep nguoi choi lach/xoay them mot khoang thoi gian
+// Gioi han toi da 15 lan reset bo dem de tranh tinh trang giu khoi treo vo han
 void Game::updatePlayerPhysics(PlayerState& p, PlayerState* opponent) {
     if (p.gameOver) return;
 

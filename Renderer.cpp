@@ -1,5 +1,15 @@
 #include "Renderer.h"
 
+// Hang so bo cuc khung giao dien Console 96x30 (SV4 - UI/Multiplayer)
+namespace LayoutUI {
+    static const int SCREEN_W   = 96;
+    static const int SCREEN_H   = 30;
+    static const int MENU_BOX_X = 16;
+    static const int MENU_BOX_Y = 2;
+    static const int MENU_BOX_W = 64;
+    static const int MENU_BOX_H = 25;
+}
+
 Renderer::Renderer() {
     hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
     clearBuffer();
@@ -32,6 +42,8 @@ void Renderer::clearBuffer() {
     }
 }
 
+// Co che Double Buffering: ghi toan bo mang CHAR_INFO len Console trong 1 lan goi WriteConsoleOutputA
+// giup loai bo hoan toan hien tuong nhap nhay (flickering) khi ve song song 2 ban co 1v1
 void Renderer::present() {
     COORD bufSize = { static_cast<SHORT>(SCREEN_W), static_cast<SHORT>(SCREEN_H) };
     COORD bufCoord = { 0, 0 };
@@ -69,6 +81,7 @@ void Renderer::drawBox(int x, int y, int w, int h, WORD attr) {
     }
 }
 
+// Anh xa tung loai khoi Tetromino (I, O, T, S, Z, J, L), Ghost Piece va dong rac sang ma mau Console do tuong phan cao
 WORD Renderer::getColorForType(char type) const {
     switch (type) {
         case 'I': return FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY;  // Cyan
@@ -201,6 +214,7 @@ void Renderer::drawVsDivider() {
     putText(46, 13, " VS ", textColor);
 }
 
+// Hien thi canh bao so dong rac dang cho (pendingGarbage) tai cot bao dong 1v1
 void Renderer::drawGarbageGauge(int x, int bottomY, int garbageCount) {
     if (garbageCount <= 0) return;
     int maxBars = (garbageCount > 20) ? 20 : garbageCount;
@@ -234,7 +248,7 @@ void Renderer::drawMenu(int selectedIndex, int highScore) {
     WORD yellow = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY;
     WORD green = FOREGROUND_GREEN | FOREGROUND_INTENSITY;
 
-    drawBox(16, 2, 64, 25, cyan);
+    drawBox(LayoutUI::MENU_BOX_X, LayoutUI::MENU_BOX_Y, LayoutUI::MENU_BOX_W, LayoutUI::MENU_BOX_H, cyan);
 
     putText(30, 4, " _____ _____ _____ ____  ___ ____  ", yellow);
     putText(30, 5, "|_   _| ____|_   _|  _ \\|_ _/ ___| ", yellow);
@@ -242,7 +256,8 @@ void Renderer::drawMenu(int selectedIndex, int highScore) {
     putText(30, 7, "  | | | |___  | | |  _ < | | ___) |", yellow);
     putText(30, 8, "  |_| |_____| |_| |_| \\_\\___|____/ ", yellow);
 
-    putText(32, 10, "OOP C++ CONSOLE EDITION (25x14)", cyan);
+    // Ket hop tieu de can giua nhom UIT-Nhom11 (SV4) voi theme mau nhan (SV3)
+    putText(27, 10, "=== UIT-Nhom11 | OOP C++ EDITION (25x14) ===", ThemeColor::INFO_HIGHLIGHT);
     putText(36, 12, "1P HIGH SCORE: " + std::to_string(highScore), green);
 
     const std::string items[3] = {
@@ -262,6 +277,7 @@ void Renderer::drawMenu(int selectedIndex, int highScore) {
 
     putText(19, 22, "P1: [A/D] Move [W] Rot [S] Soft [SPACE] Hard [C] Hold", FOREGROUND_INTENSITY);
     putText(19, 23, "P2: [</>] Move [^] Rot [v] Soft [ENTER] Hard [M] Hold", FOREGROUND_INTENSITY);
+    putText(24, 24, "System: [P] Pause/Resume  |  [ESC] Back to Menu", FOREGROUND_INTENSITY);
     putText(26, 25, "Use [W/S] or [UP/DOWN] + [ENTER] to select", cyan);
 }
 
