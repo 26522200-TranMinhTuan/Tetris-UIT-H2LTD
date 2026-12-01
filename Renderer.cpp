@@ -213,6 +213,7 @@ void Renderer::drawVsDivider() {
     putText(46, 13, " VS ", textColor);
 }
 
+// Hien thi canh bao so dong rac dang cho (pendingGarbage) tai cot bao dong 1v1
 void Renderer::drawGarbageGauge(int x, int bottomY, int garbageCount) {
     if (garbageCount <= 0) return;
     int maxBars = (garbageCount > 20) ? 20 : garbageCount;
