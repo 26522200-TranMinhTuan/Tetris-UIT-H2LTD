@@ -339,6 +339,9 @@ void Game::resolvePieceLock(PlayerState& p, PlayerState* opponent) {
     p.lastDropTime = std::chrono::steady_clock::now();
 }
 
+// Co che xu ly phim 2 nguoi choi doc lap & DAS/ARR (SV5):
+// - Doc trang thai phim bang GetAsyncKeyState de P1 va P2 bam dong thoi khong xung dot
+// - DAS (~150ms): do tre truoc khi khoi bat dau truot lien tuc; ARR (~45ms): toc do lap lai
 void Game::handlePlayerInput(PlayerState& p, PlayerState* opponent,
                              int vkLeft, int vkRight, int vkRotate,
                              int vkSoftDrop, int vkHardDrop, int vkHold) {
