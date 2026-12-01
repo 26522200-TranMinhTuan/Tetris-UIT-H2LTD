@@ -61,7 +61,10 @@ private:
     InputManager input;
     int highScore;
 
-    static const int LOCK_DELAY_MS = 450;
+    // Input timing & Lock Delay tuning constants (SV5)
+    static const int DEFAULT_DAS_MS = 150;
+    static const int DEFAULT_ARR_MS = 45;
+    static const int LOCK_DELAY_MS  = 500; // Extended lock delay for sliding pieces
     static const int MAX_LOCK_RESETS = 15;
 
     Blocks* createRandomBlockById(int id);
