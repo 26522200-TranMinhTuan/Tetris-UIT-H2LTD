@@ -69,6 +69,7 @@ void Renderer::drawBox(int x, int y, int w, int h, WORD attr) {
     }
 }
 
+// Anh xa tung loai khoi Tetromino (I, O, T, S, Z, J, L), Ghost Piece va dong rac sang ma mau Console do tuong phan cao
 WORD Renderer::getColorForType(char type) const {
     switch (type) {
         case 'I': return FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY;  // Cyan
