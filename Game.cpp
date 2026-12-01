@@ -119,6 +119,7 @@ Game::Game() {
 }
 
 Blocks* Game::createRandomBlockById(int id) {
+    // Bao ve bien chi so khong vuot ngoai pham vi 7 loai khoi Tetromino [0..6]
     return createBlockById((id % 7 + 7) % 7);
 }
 
