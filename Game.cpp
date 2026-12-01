@@ -141,6 +141,7 @@ void Game::saveHighScore(int newScore) {
     }
 }
 
+// Kiem tra khoi gach co the di chuyen toi (nextX, nextY) ma khong vuot bien hoac de len o da co dinh
 bool Game::canMove(const PlayerState& p, int dx, int dy) const {
     if (!p.currentBlock) return false;
     for (int i = 0; i < 4; i++) {
@@ -158,6 +159,7 @@ bool Game::canMove(const PlayerState& p, int dx, int dy) const {
     return true;
 }
 
+// Co dinh 4 o cua khoi gach hien tai vao mang ban co 25x14 cua nguoi choi
 void Game::lockBlock(PlayerState& p) {
     if (!p.currentBlock) return;
     for (int i = 0; i < 4; i++) {
