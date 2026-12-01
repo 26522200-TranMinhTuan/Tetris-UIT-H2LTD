@@ -220,7 +220,8 @@ void Game::rotateBlock(PlayerState& p) {
 
     p.currentBlock->rotate();
 
-    int kicks[3] = { 0, -1, 1 };
+    // Wall Kick: thu dich ngang 0 -> trai 1 -> phai 1 -> trai 2 -> phai 2 (ho tro thanh I sat tuong)
+    int kicks[5] = { 0, -1, 1, -2, 2 };
     for (int k : kicks) {
         if (canMove(p, k, 0)) {
             p.x += k;
