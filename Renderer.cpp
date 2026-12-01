@@ -276,6 +276,7 @@ void Renderer::drawMenu(int selectedIndex, int highScore) {
 
     putText(19, 22, "P1: [A/D] Move [W] Rot [S] Soft [SPACE] Hard [C] Hold", FOREGROUND_INTENSITY);
     putText(19, 23, "P2: [</>] Move [^] Rot [v] Soft [ENTER] Hard [M] Hold", FOREGROUND_INTENSITY);
+    putText(24, 24, "System: [P] Pause/Resume  |  [ESC] Back to Menu", FOREGROUND_INTENSITY);
     putText(26, 25, "Use [W/S] or [UP/DOWN] + [ENTER] to select", cyan);
 }
 
