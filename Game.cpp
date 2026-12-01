@@ -182,6 +182,7 @@ void Game::updateSpeedByLevel(PlayerState& p) {
     p.dropDelay = std::max(60, computed);
 }
 
+// Quet ban co tu day len dinh; moi khi gap dong day, xoa dong va don cac dong phia tren xuong 1 bac
 int Game::clearLines(PlayerState& p) {
     int cleared = 0;
     for (int i = PlayerState::H - 2; i > 0; i--) {
