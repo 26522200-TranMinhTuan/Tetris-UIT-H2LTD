@@ -255,6 +255,8 @@ void Game::spawnNextBlock(PlayerState& p) {
     }
 }
 
+// Hoan doi khoi hien tai voi khoi trong o Hold; moi luot roi chi duoc Hold toi da 1 lan
+// Sau khi doi, khoi moi duoc dua ve lai vi tri spawn ban dau va reset bo dem Lock Delay
 void Game::holdCurrentBlock(PlayerState& p) {
     if (!p.canHold || !p.currentBlock) return;
     p.canHold = false;
