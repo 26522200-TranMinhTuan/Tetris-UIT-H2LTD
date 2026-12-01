@@ -2,6 +2,8 @@
 #include <cstring>
 #include <cstdlib>
 
+// Lop co so truu tuong (Abstract Base Class) dai dien cho 7 khoi Tetromino.
+// Ap dung tinh da hinh (Polymorphism) qua ham ao thuan tuy rotate() va getColor()/getType().
 class Blocks {
 protected:
     char shape[4][4];
@@ -19,6 +21,11 @@ public:
     char getType() const { return type; }
     char getCell(int r, int c) const { return shape[r][c]; }
 
+    // Kiem tra toa do cuc bo (row, col) co nam trong ma tran 4x4 cua khoi gach hay khong
+    static bool isValidMatrixIndex(int row, int col) {
+        return row >= 0 && row < 4 && col >= 0 && col < 4;
+    }
+    
     void getShape(char dest[4][4]) const {
         std::memcpy(dest, shape, 16);
     }
