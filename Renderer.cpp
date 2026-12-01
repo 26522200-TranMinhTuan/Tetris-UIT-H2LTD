@@ -243,7 +243,8 @@ void Renderer::drawMenu(int selectedIndex, int highScore) {
     putText(30, 7, "  | | | |___  | | |  _ < | | ___) |", yellow);
     putText(30, 8, "  |_| |_____| |_| |_| \\_\\___|____/ ", yellow);
 
-    putText(32, 10, "OOP C++ CONSOLE EDITION (25x14)", cyan);
+    // Ap dung theme mau nhan cho dong tieu de phu cua Menu (SV3)
+    putText(32, 10, "OOP C++ CONSOLE EDITION (25x14)", ThemeColor::INFO_HIGHLIGHT);
     putText(36, 12, "1P HIGH SCORE: " + std::to_string(highScore), green);
 
     const std::string items[3] = {
