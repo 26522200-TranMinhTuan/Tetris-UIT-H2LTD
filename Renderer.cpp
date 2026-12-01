@@ -1,5 +1,15 @@
 #include "Renderer.h"
 
+// Hang so bo cuc khung giao dien Console 96x30 (SV4 - UI/Multiplayer)
+namespace LayoutUI {
+    static const int SCREEN_W   = 96;
+    static const int SCREEN_H   = 30;
+    static const int MENU_BOX_X = 16;
+    static const int MENU_BOX_Y = 2;
+    static const int MENU_BOX_W = 64;
+    static const int MENU_BOX_H = 25;
+}
+
 Renderer::Renderer() {
     hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
     clearBuffer();
@@ -234,7 +244,7 @@ void Renderer::drawMenu(int selectedIndex, int highScore) {
     WORD yellow = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY;
     WORD green = FOREGROUND_GREEN | FOREGROUND_INTENSITY;
 
-    drawBox(16, 2, 64, 25, cyan);
+    drawBox(LayoutUI::MENU_BOX_X, LayoutUI::MENU_BOX_Y, LayoutUI::MENU_BOX_W, LayoutUI::MENU_BOX_H, cyan);
 
     putText(30, 4, " _____ _____ _____ ____  ___ ____  ", yellow);
     putText(30, 5, "|_   _| ____|_   _|  _ \\|_ _/ ___| ", yellow);
